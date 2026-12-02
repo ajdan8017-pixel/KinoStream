@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Админ-панель')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container page-content">
+    <div class="section-header">
+        <h1>Панель администратора</h1>
+        <a th:if="${isEdit}" th:href="@{/admin}" class="btn btn-outline btn-sm">Отменить редактирование</a>
+    </div>
+
+    <section class="panel-card admin-form-card">
+        <h2 th:text="${isEdit ? 'Редактировать фильм' : 'Добавить новый фильм'}">Добавить новый фильм</h2>
+
+        <form th:action="@{/admin/movies/save}" th:object="${movie}" method="post" class="admin-grid-form">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-group">
+                <label for="title">Название *</label>
+                <input id="title" type="text" th:field="*{title}" placeholder="Название фильма"/>
+                <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="genre">Жанр *</label>
+                <input id="genre" type="text" th:field="*{genre}" placeholder="Фантастика, Боевик, Драма..."/>
+                <span class="field-error" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="director">Режиссёр *</label>
+                <input id="director" type="text" th:field="*{director}" placeholder="Имя режиссёра"/>
+                <span class="field-error" th:if="${#fields.hasErrors('director')}" th:errors="*{director}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="releaseYear">Год выпуска *</label>
+                <input id="releaseYear" type="number" th:field="*{releaseYear}" placeholder="2024"/>
+                <span class="field-error" th:if="${#fields.hasErrors('releaseYear')}" th:errors="*{releaseYear}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="durationMinutes">Длительность (мин) *</label>
+                <input id="durationMinutes" type="number" th:field="*{durationMinutes}" placeholder="120"/>
+                <span class="field-error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="rating">Рейтинг (0–10) *</label>
+                <input id="rating" type="number" step="0.1" th:field="*{rating}" placeholder="8.5"/>
+                <span class="field-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="rentPrice">Цена аренды (₽) *</label>
+                <input id="rentPrice" type="number" step="0.01" th:field="*{rentPrice}" placeholder="199.00"/>
+                <span class="field-error" th:if="${#fields.hasErrors('rentPrice')}" th:errors="*{rentPrice}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="buyPrice">Цена покупки (₽) *</label>
+                <input id="buyPrice" type="number" step="0.01" th:field="*{buyPrice}" placeholder="499.00"/>
+                <span class="field-error" th:if="${#fields.hasErrors('buyPrice')}" th:errors="*{buyPrice}"></span>
+            </div>
+
+            <div class="form-group span-2">
+                <label for="posterUrl">URL постера *</label>
+                <input id="posterUrl" type="text" th:field="*{posterUrl}" placeholder="https://picsum.photos/seed/movie/400/600"/>
+                <span class="field-error" th:if="${#fields.hasErrors('posterUrl')}" th:errors="*{posterUrl}"></span>
+            </div>
+
+            <div class="form-group span-2">
+                <label for="backdropUrl">URL баннера (необязательно)</label>
+                <input id="backdropUrl" type="text" th:field="*{backdropUrl}" placeholder="https://picsum.photos/seed/movie-bg/1400/700"/>
+                <span class="field-error" th:if="${#fields.hasErrors('backdropUrl')}" th:errors="*{backdropUrl}"></span>
+            </div>
+
+            <div class="form-group span-2">
+                <label for="trailerUrl">Embed URL трейлера (YouTube) *</label>
+                <input id="trailerUrl" type="text" th:field="*{trailerUrl}" placeholder="https://www.youtube.com/embed/..."/>
+                <span class="field-error" th:if="${#fields.hasErrors('trailerUrl')}" th:errors="*{trailerUrl}"></span>
+            </div>
+
+            <div class="form-group span-2">
+                <label for="description">Описание *</label>
+                <textarea id="description" rows="3" th:field="*{description}" placeholder="Краткий сюжет фильма"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            </div>
+
+            <div class="checkbox-row span-2">
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{popular}"/> Популярное
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{newRelease}"/> Новинка
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{featured}"/> Главный баннер
+                </label>
+            </div>
+
+            <div class="span-2">
+                <button type="submit" class="btn btn-primary btn-lg"
+                        th:text="${isEdit ? 'Сохранить изменения' : 'Добавить фильм'}">Добавить фильм</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Фильмы в каталоге (<span th:text="${movies.size()}">0</span>)</h2>
+        </div>
+        <div class="table-wrapper panel-card">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Постер</th>
+                    <th>Название</th>
+                    <th>Жанр</th>
+                    <th>Год</th>
+                    <th>Рейтинг</th>
+                    <th>Аренда / Покупка</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${movies}">
+                    <td th:text="${m.id}">1</td>
+                    <td><img th:src="${m.posterUrl}" th:alt="${m.title}" class="table-thumb"/></td>
+                    <td>
+                        <a th:href="@{/movies/{id}(id=${m.id})}" class="movie-title" th:text="${m.title}">Фильм</a>
+                    </td>
+                    <td th:text="${m.genre}">Фантастика</td>
+                    <td th:text="${m.releaseYear}">2024</td>
+                    <td th:text="'★ ' + ${#numbers.formatDecimal(m.rating, 1, 1)}">★ 8.8</td>
+                    <td th:text="${m.rentPrice} + ' ₽ / ' + ${m.buyPrice} + ' ₽'">199 ₽ / 499 ₽</td>
+                    <td>
+                        <div class="table-actions">
+                            <a th:href="@{/admin(editId=${m.id})}" class="btn btn-outline btn-sm">Изменить</a>
+                            <form th:action="@{/admin/movies/delete/{id}(id=${m.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Все заказы пользователей (<span th:text="${orders.size()}">0</span>)</h2>
+        </div>
+        <div class="table-wrapper panel-card">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Пользователь</th>
+                    <th>Клиент / Email</th>
+                    <th>Позиции</th>
+                    <th>Оплата</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="8" class="muted-small">Заказов пока нет.</td>
+                </tr>
+                <tr th:each="o : ${orders}">
+                    <td th:text="'#' + ${o.id}">#1</td>
+                    <td th:text="${o.user.username}">user</td>
+                    <td>
+                        <div th:text="${o.customerName}">Имя</div>
+                        <div class="muted-small" th:text="${o.customerEmail}">email</div>
+                    </td>
+                    <td>
+                        <div th:each="it : ${o.items}"
+                             th:text="${it.movieTitle} + ' (' + ${it.purchaseTypeLabel} + ', ' + ${it.quantity} + ' шт.)'">
+                            Фильм
+                        </div>
+                    </td>
+                    <td th:text="${o.paymentMethod}">Карта</td>
+                    <td><strong th:text="${o.totalAmount} + ' ₽'">499 ₽</strong></td>
+                    <td><span class="status-badge" th:text="${o.status}">ОПЛАЧЕН</span></td>
+                    <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2025</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

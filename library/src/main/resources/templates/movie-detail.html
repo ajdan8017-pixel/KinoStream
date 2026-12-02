@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${movie.title})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container page-content">
+    <a th:href="@{/movies}" class="back-link">← Назад в каталог</a>
+
+    <section class="detail-layout">
+        <div class="detail-poster-col">
+            <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="detail-poster"/>
+        </div>
+
+        <div class="detail-info-col">
+            <div class="detail-badges">
+                <span class="rating-pill" th:text="'★ ' + ${#numbers.formatDecimal(movie.rating, 1, 1)}">★ 8.8</span>
+                <span class="tag-pill" th:text="${movie.genre}">Фантастика</span>
+                <span class="tag-pill" th:text="${movie.releaseYear} + ' г.'">2024 г.</span>
+                <span class="tag-pill" th:text="${movie.durationMinutes} + ' мин.'">166 мин.</span>
+            </div>
+
+            <h1 class="detail-title" th:text="${movie.title}">Название фильма</h1>
+            <p class="detail-director">Режиссёр: <strong th:text="${movie.director}">Дени Вильнёв</strong></p>
+            <p class="detail-description" th:text="${movie.description}">Описание фильма</p>
+
+            <div class="detail-purchase-box">
+                <div class="purchase-option">
+                    <div>
+                        <h3>Аренда на 48 часов</h3>
+                        <p>Неограниченный просмотр в течение двух суток после запуска</p>
+                    </div>
+                    <form th:action="@{/cart/add/{id}(id=${movie.id})}" method="post">
+                        <input type="hidden" name="type" value="RENT"/>
+                        <input type="hidden" name="redirect" th:value="'/movies/' + ${movie.id}"/>
+                        <button type="submit" class="btn btn-secondary btn-lg"
+                                th:text="'Арендовать за ' + ${movie.rentPrice} + ' ₽'">Арендовать</button>
+                    </form>
+                </div>
+
+                <div class="purchase-option">
+                    <div>
+                        <h3>Покупка навсегда</h3>
+                        <p>Фильм останется в вашей библиотеке без ограничений по времени</p>
+                    </div>
+                    <form th:action="@{/cart/add/{id}(id=${movie.id})}" method="post">
+                        <input type="hidden" name="type" value="BUY"/>
+                        <input type="hidden" name="redirect" th:value="'/movies/' + ${movie.id}"/>
+                        <button type="submit" class="btn btn-primary btn-lg"
+                                th:text="'Купить за ' + ${movie.buyPrice} + ' ₽'">Купить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Трейлер</h2>
+        </div>
+        <div class="trailer-wrapper">
+            <iframe th:src="${movie.trailerUrl}"
+                    title="Трейлер фильма"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </section>
+
+    <section class="section" th:if="${!#lists.isEmpty(relatedMovies)}">
+        <div class="section-header">
+            <h2>Похожие фильмы</h2>
+        </div>
+        <div class="movie-grid">
+            <article class="movie-card" th:each="rel : ${relatedMovies}">
+                <a th:href="@{/movies/{id}(id=${rel.id})}" class="poster-wrap">
+                    <img th:src="${rel.posterUrl}" th:alt="${rel.title}" class="movie-poster"/>
+                    <span class="card-rating" th:text="'★ ' + ${#numbers.formatDecimal(rel.rating, 1, 1)}">★ 8.5</span>
+                </a>
+                <div class="movie-card-body">
+                    <a th:href="@{/movies/{id}(id=${rel.id})}" class="movie-title" th:text="${rel.title}">Название</a>
+                    <div class="movie-meta">
+                        <span th:text="${rel.releaseYear}">2024</span>
+                        <span>•</span>
+                        <span th:text="${rel.genre}">Жанр</span>
+                    </div>
+                    <a th:href="@{/movies/{id}(id=${rel.id})}" class="btn btn-outline btn-sm full-width">Открыть</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} + ' — KinoStream'">KinoStream</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+
+<body>
+<header th:fragment="navbar" class="navbar">
+    <div class="container navbar-inner">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark">KINO</span><span class="brand-accent">STREAM</span>
+        </a>
+
+        <nav class="nav-links">
+            <a th:href="@{/}" class="nav-link">Главная</a>
+            <a th:href="@{/movies}" class="nav-link">Каталог</a>
+            <a th:href="@{/cart}" class="nav-link nav-cart">
+                Корзина
+                <span class="cart-badge"
+                      th:if="${session != null and session['cart'] != null and !session['cart'].isEmpty()}"
+                      th:text="${session['cart'].size()}">0</span>
+            </a>
+            <a th:href="@{/orders}" class="nav-link" sec:authorize="isAuthenticated()">Мои заказы</a>
+            <a th:href="@{/admin}" class="nav-link nav-admin" sec:authorize="hasRole('ADMIN')">Админ-панель</a>
+        </nav>
+
+        <div class="nav-actions">
+            <form th:action="@{/movies}" method="get" class="nav-search">
+                <input type="text" name="query" placeholder="Поиск фильмов..." aria-label="Поиск фильмов"/>
+                <button type="submit">Найти</button>
+            </form>
+
+            <div sec:authorize="!isAuthenticated()" class="auth-buttons">
+                <a th:href="@{/login}" class="btn btn-outline btn-sm">Войти</a>
+                <a th:href="@{/register}" class="btn btn-primary btn-sm">Регистрация</a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()" class="user-menu">
+                <span class="user-badge" sec:authentication="name">user</span>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-outline btn-sm">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="alerts" class="container alerts-wrapper">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container footer-inner">
+        <div>
+            <span class="brand-mark">KINO</span><span class="brand-accent">STREAM</span>
+            <p class="footer-note">Онлайн-кинотеатр и сервис видеопроката. Учебный проект на Spring Boot 3.</p>
+        </div>
+        <div class="footer-links">
+            <a th:href="@{/}">Главная</a>
+            <a th:href="@{/movies}">Каталог</a>
+            <a th:href="@{/cart}">Корзина</a>
+            <a th:href="@{/orders}">Мои заказы</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
