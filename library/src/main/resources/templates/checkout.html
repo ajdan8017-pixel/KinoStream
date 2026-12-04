@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Оформление заказа')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container page-content">
+    <h1>Оформление заказа</h1>
+
+    <div class="cart-layout">
+        <form th:action="@{/checkout}" method="post" class="panel-card form-stack">
+            <h2>Данные покупателя</h2>
+
+            <div class="form-group">
+                <label for="customerName">Имя и фамилия</label>
+                <input id="customerName" type="text" name="customerName"
+                       th:value="${currentUser.username}" required/>
+            </div>
+
+            <div class="form-group">
+                <label for="customerEmail">Email для доступа и чека</label>
+                <input id="customerEmail" type="email" name="customerEmail"
+                       th:value="${currentUser.email}" required/>
+            </div>
+
+            <div class="form-group">
+                <label for="paymentMethod">Способ оплаты</label>
+                <select id="paymentMethod" name="paymentMethod">
+                    <option value="Банковская карта">Банковская карта (МИР / Visa / Mastercard)</option>
+                    <option value="СБП">Система быстрых платежей (СБП)</option>
+                    <option value="Электронный кошелёк">Электронный кошелёк</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg full-width"
+                    th:text="'Оплатить ' + ${totalAmount} + ' ₽'">Оплатить</button>
+        </form>
+
+        <aside class="cart-summary">
+            <h2>Ваш заказ</h2>
+            <div class="checkout-items">
+                <div class="checkout-item-row" th:each="item : ${cartItems}">
+                    <div>
+                        <strong th:text="${item.movie.title}">Фильм</strong>
+                        <div class="muted-small"
+                             th:text="${item.purchaseTypeLabel} + ' × ' + ${item.quantity}">Аренда × 1</div>
+                    </div>
+                    <span th:text="${item.lineTotal} + ' ₽'">199 ₽</span>
+                </div>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Итого</span>
+                <span th:text="${totalAmount} + ' ₽'">199 ₽</span>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

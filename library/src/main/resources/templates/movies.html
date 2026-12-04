@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Каталог фильмов')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container page-content">
+    <div class="catalog-header">
+        <div>
+            <h1>Каталог фильмов</h1>
+            <p class="subtitle">Выбирайте фильмы в HD и 4K: берите в аренду на 48 часов или покупайте в коллекцию навсегда.</p>
+        </div>
+    </div>
+
+    <form th:action="@{/movies}" method="get" class="filter-bar">
+        <div class="filter-group filter-grow">
+            <label for="query">Поиск по названию или режиссёру</label>
+            <input id="query" type="text" name="query" th:value="${searchQuery}"
+                   placeholder="Например: Дюна, Нолан, Начало..."/>
+        </div>
+
+        <div class="filter-group">
+            <label for="genre">Жанр</label>
+            <select id="genre" name="genre">
+                <option value="">Все жанры</option>
+                <option th:each="g : ${genres}"
+                        th:value="${g}"
+                        th:text="${g}"
+                        th:selected="${g == selectedGenre}">Жанр</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Применить</button>
+            <a th:href="@{/movies}" class="btn btn-outline">Сбросить</a>
+        </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(movies)}" class="empty-state">
+        <h3>Фильмы не найдены</h3>
+        <p>Попробуйте изменить поисковый запрос или выбрать другой жанр.</p>
+        <a th:href="@{/movies}" class="btn btn-primary">Показать весь каталог</a>
+    </div>
+
+    <div class="movie-grid" th:if="${!#lists.isEmpty(movies)}">
+        <article class="movie-card" th:each="movie : ${movies}">
+            <a th:href="@{/movies/{id}(id=${movie.id})}" class="poster-wrap">
+                <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"/>
+                <span class="card-rating" th:text="'★ ' + ${#numbers.formatDecimal(movie.rating, 1, 1)}">★ 8.5</span>
+                <span class="card-badge" th:text="${movie.genre}">Жанр</span>
+            </a>
+            <div class="movie-card-body">
+                <a th:href="@{/movies/{id}(id=${movie.id})}" class="movie-title" th:text="${movie.title}">Название</a>
+                <div class="movie-meta">
+                    <span th:text="${movie.releaseYear}">2024</span>
+                    <span>•</span>
+                    <span th:text="${movie.director}">Режиссёр</span>
+                </div>
+                <div class="movie-prices">
+                    <span>Аренда: <strong th:text="${movie.rentPrice} + ' ₽'">199 ₽</strong></span>
+                    <span>Покупка: <strong th:text="${movie.buyPrice} + ' ₽'">499 ₽</strong></span>
+                </div>
+                <div class="card-actions">
+                    <form th:action="@{/cart/add/{id}(id=${movie.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="type" value="RENT"/>
+                        <input type="hidden" name="redirect" value="/movies"/>
+                        <button type="submit" class="btn btn-primary btn-sm full-width">Арендовать</button>
+                    </form>
+                    <form th:action="@{/cart/add/{id}(id=${movie.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="type" value="BUY"/>
+                        <input type="hidden" name="redirect" value="/movies"/>
+                        <button type="submit" class="btn btn-outline btn-sm">Купить</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

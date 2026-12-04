@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Главная')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <section class="hero" th:if="${featuredMovie != null}"
+             th:style="'background-image: linear-gradient(90deg, rgba(20,20,20,0.96) 0%, rgba(20,20,20,0.75) 55%, rgba(20,20,20,0.35) 100%), url(' + ${featuredMovie.backdropUrl} + ');'">
+        <div class="container hero-content">
+            <span class="hero-tag">Выбор редакции</span>
+            <h1 class="hero-title" th:text="${featuredMovie.title}">Название фильма</h1>
+            <div class="hero-meta">
+                <span class="rating-pill" th:text="'★ ' + ${#numbers.formatDecimal(featuredMovie.rating, 1, 1)}">★ 8.8</span>
+                <span th:text="${featuredMovie.releaseYear}">2024</span>
+                <span th:text="${featuredMovie.genre}">Фантастика</span>
+                <span th:text="${featuredMovie.durationMinutes} + ' мин.'">166 мин.</span>
+            </div>
+            <p class="hero-description" th:text="${featuredMovie.description}">Описание фильма</p>
+            <div class="hero-actions">
+                <form th:action="@{/cart/add/{id}(id=${featuredMovie.id})}" method="post" class="inline-form">
+                    <input type="hidden" name="type" value="RENT"/>
+                    <input type="hidden" name="redirect" value="/cart"/>
+                    <button type="submit" class="btn btn-primary btn-lg"
+                            th:text="'Арендовать за ' + ${featuredMovie.rentPrice} + ' ₽'">Арендовать</button>
+                </form>
+                <a th:href="@{/movies/{id}(id=${featuredMovie.id})}" class="btn btn-secondary btn-lg">Подробнее и трейлер</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section">
+        <div class="section-header">
+            <h2>Жанры</h2>
+            <a th:href="@{/movies}" class="section-link">Весь каталог →</a>
+        </div>
+        <div class="genre-strip">
+            <a th:href="@{/movies}" class="genre-chip active">Все фильмы</a>
+            <a th:each="g : ${genres}"
+               th:href="@{/movies(genre=${g})}"
+               th:text="${g}"
+               class="genre-chip">Жанр</a>
+        </div>
+    </section>
+
+    <section class="container section">
+        <div class="section-header">
+            <h2>Популярное сейчас</h2>
+            <a th:href="@{/movies}" class="section-link">Смотреть все →</a>
+        </div>
+        <div class="movie-grid">
+            <article class="movie-card" th:each="movie : ${popularMovies}">
+                <a th:href="@{/movies/{id}(id=${movie.id})}" class="poster-wrap">
+                    <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"/>
+                    <span class="card-rating" th:text="'★ ' + ${#numbers.formatDecimal(movie.rating, 1, 1)}">★ 8.8</span>
+                    <span class="card-badge" th:text="${movie.genre}">Жанр</span>
+                </a>
+                <div class="movie-card-body">
+                    <a th:href="@{/movies/{id}(id=${movie.id})}" class="movie-title" th:text="${movie.title}">Название</a>
+                    <div class="movie-meta">
+                        <span th:text="${movie.releaseYear}">2024</span>
+                        <span>•</span>
+                        <span th:text="${movie.durationMinutes} + ' мин'">120 мин</span>
+                    </div>
+                    <div class="movie-prices">
+                        <span>Аренда: <strong th:text="${movie.rentPrice} + ' ₽'">199 ₽</strong></span>
+                        <span>Покупка: <strong th:text="${movie.buyPrice} + ' ₽'">499 ₽</strong></span>
+                    </div>
+                    <div class="card-actions">
+                        <form th:action="@{/cart/add/{id}(id=${movie.id})}" method="post" class="inline-form">
+                            <input type="hidden" name="type" value="RENT"/>
+                            <input type="hidden" name="redirect" value="/"/>
+                            <button type="submit" class="btn btn-primary btn-sm full-width">В корзину</button>
+                        </form>
+                        <a th:href="@{/movies/{id}(id=${movie.id})}" class="btn btn-outline btn-sm">Детали</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="container section">
+        <div class="section-header">
+            <h2>Новинки проката</h2>
+            <a th:href="@{/movies}" class="section-link">Смотреть все →</a>
+        </div>
+        <div class="movie-grid">
+            <article class="movie-card" th:each="movie : ${newMovies}">
+                <a th:href="@{/movies/{id}(id=${movie.id})}" class="poster-wrap">
+                    <img th:src="${movie.posterUrl}" th:alt="${movie.title}" class="movie-poster"/>
+                    <span class="card-rating" th:text="'★ ' + ${#numbers.formatDecimal(movie.rating, 1, 1)}">★ 8.5</span>
+                    <span class="card-badge badge-new">Новинка</span>
+                </a>
+                <div class="movie-card-body">
+                    <a th:href="@{/movies/{id}(id=${movie.id})}" class="movie-title" th:text="${movie.title}">Название</a>
+                    <div class="movie-meta">
+                        <span th:text="${movie.releaseYear}">2024</span>
+                        <span>•</span>
+                        <span th:text="${movie.genre}">Жанр</span>
+                    </div>
+                    <div class="movie-prices">
+                        <span>Аренда: <strong th:text="${movie.rentPrice} + ' ₽'">249 ₽</strong></span>
+                        <span>Покупка: <strong th:text="${movie.buyPrice} + ' ₽'">599 ₽</strong></span>
+                    </div>
+                    <div class="card-actions">
+                        <form th:action="@{/cart/add/{id}(id=${movie.id})}" method="post" class="inline-form">
+                            <input type="hidden" name="type" value="RENT"/>
+                            <input type="hidden" name="redirect" value="/"/>
+                            <button type="submit" class="btn btn-primary btn-sm full-width">В корзину</button>
+                        </form>
+                        <a th:href="@{/movies/{id}(id=${movie.id})}" class="btn btn-outline btn-sm">Детали</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

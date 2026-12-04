@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Мои заказы')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container page-content">
+    <div class="section-header">
+        <h1>Мои заказы</h1>
+        <a th:href="@{/movies}" class="btn btn-outline btn-sm">Выбрать ещё фильмы</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="empty-state">
+        <h3>У вас пока нет заказов</h3>
+        <p>Оформите аренду или покупку фильма, и он сразу появится в этом разделе.</p>
+        <a th:href="@{/movies}" class="btn btn-primary">Открыть каталог</a>
+    </div>
+
+    <div class="orders-list" th:if="${!#lists.isEmpty(orders)}">
+        <article class="panel-card order-card" th:each="order : ${orders}">
+            <div class="order-header">
+                <div>
+                    <h3 th:text="'Заказ №' + ${order.id}">Заказ №1</h3>
+                    <span class="muted-small"
+                          th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')} + ' • ' + ${order.paymentMethod}">
+                        Дата
+                    </span>
+                </div>
+                <div class="order-header-right">
+                    <span class="status-badge" th:text="${order.status}">ОПЛАЧЕН</span>
+                    <strong class="order-total" th:text="${order.totalAmount} + ' ₽'">698 ₽</strong>
+                </div>
+            </div>
+
+            <div class="order-items-grid">
+                <div class="order-item-chip" th:each="item : ${order.items}">
+                    <img th:src="${item.posterUrl}" th:alt="${item.movieTitle}"/>
+                    <div>
+                        <a th:href="@{/movies/{id}(id=${item.movieId})}" class="movie-title" th:text="${item.movieTitle}">Фильм</a>
+                        <div class="muted-small"
+                             th:text="${item.purchaseTypeLabel} + ' • ' + ${item.quantity} + ' шт. × ' + ${item.unitPrice} + ' ₽'">
+                            Аренда
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

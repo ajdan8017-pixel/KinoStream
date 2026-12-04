@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Корзина')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container page-content">
+    <div class="section-header">
+        <h1>Корзина</h1>
+        <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/cart/clear}" method="post">
+            <button type="submit" class="btn btn-outline btn-sm">Очистить корзину</button>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(cartItems)}" class="empty-state">
+        <h3>Корзина пока пуста</h3>
+        <p>Добавьте интересующие фильмы из каталога для аренды или покупки.</p>
+        <a th:href="@{/movies}" class="btn btn-primary">Перейти в каталог</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(cartItems)}" class="cart-layout">
+        <div class="cart-list">
+            <div class="cart-item" th:each="item : ${cartItems}">
+                <img th:src="${item.movie.posterUrl}" th:alt="${item.movie.title}" class="cart-poster"/>
+
+                <div class="cart-item-info">
+                    <a th:href="@{/movies/{id}(id=${item.movie.id})}" class="movie-title" th:text="${item.movie.title}">Фильм</a>
+                    <div class="movie-meta">
+                        <span th:text="${item.movie.genre}">Жанр</span>
+                        <span>•</span>
+                        <span th:text="${item.movie.releaseYear}">2024</span>
+                    </div>
+                    <p class="cart-price-unit" th:text="'Цена: ' + ${item.unitPrice} + ' ₽'">Цена: 199 ₽</p>
+                </div>
+
+                <form th:action="@{/cart/update/{id}(id=${item.movie.id})}" method="post" class="cart-controls">
+                    <select name="type" aria-label="Формат">
+                        <option value="RENT" th:selected="${item.purchaseType == 'RENT'}">Аренда 48 ч.</option>
+                        <option value="BUY" th:selected="${item.purchaseType == 'BUY'}">Покупка навсегда</option>
+                    </select>
+                    <input type="number" name="quantity" min="1" max="10" th:value="${item.quantity}" aria-label="Количество"/>
+                    <button type="submit" class="btn btn-outline btn-sm">Обновить</button>
+                </form>
+
+                <div class="cart-line-total">
+                    <strong th:text="${item.lineTotal} + ' ₽'">199 ₽</strong>
+                    <form th:action="@{/cart/remove/{id}(id=${item.movie.id})}" method="post">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <aside class="cart-summary">
+            <h2>Итого по заказу</h2>
+            <div class="summary-row">
+                <span>Позиций в корзине</span>
+                <span th:text="${totalCount}">1</span>
+            </div>
+            <div class="summary-row summary-total">
+                <span>К оплате</span>
+                <span th:text="${totalAmount} + ' ₽'">199 ₽</span>
+            </div>
+            <a th:href="@{/checkout}" class="btn btn-primary btn-lg full-width">Оформить заказ</a>
+            <a th:href="@{/movies}" class="btn btn-outline full-width">Продолжить выбор</a>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

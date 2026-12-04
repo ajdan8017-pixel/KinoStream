@@ -1,0 +1,6 @@
+{
+  "name": "KinoStream — Онлайн-кинотеатр",
+  "description": "Веб-приложение онлайн-кинотеатра и видеопроката на Java 17 (Spring Boot 3, Spring Security, Thymeleaf, H2).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

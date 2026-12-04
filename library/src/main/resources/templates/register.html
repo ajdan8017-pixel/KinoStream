@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Регистрация')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container auth-page">
+    <div class="panel-card auth-card">
+        <h1>Создать аккаунт</h1>
+        <p class="subtitle">Получите доступ к аренде и покупке фильмов в высоком качестве.</p>
+
+        <form th:action="@{/register}" th:object="${user}" method="post" class="form-stack">
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input id="username" type="text" th:field="*{username}" placeholder="Придумайте логин"/>
+                <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input id="email" type="email" th:field="*{email}" placeholder="name@example.com"/>
+                <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input id="password" type="password" th:field="*{password}" placeholder="Минимум 6 символов"/>
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Повторите пароль</label>
+                <input id="confirmPassword" type="password" name="confirmPassword" placeholder="Повторите пароль" required/>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg full-width">Зарегистрироваться</button>
+        </form>
+
+        <p class="auth-switch">
+            Уже есть аккаунт? <a th:href="@{/login}">Войти</a>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
